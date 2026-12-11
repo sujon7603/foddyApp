@@ -1,6 +1,6 @@
 # FoodyBook 🍽️
 
-FoodyBook is a Flutter recipe application that helps users discover meals, search for recipes, view cooking instructions, and save their favorite meals.
+FoodyBook is a Flutter recipe application that helps users take a wonderful look of meals, search for recipes, view cooking instructions, and save their favorite meals.This app has builted for my mobile App Design final project at KYUNGSUNG UNIVERSITY.
 
 ## 📱 Features
 
