@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../models/meal.dart';
@@ -13,8 +14,8 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final MealApi mealApi = MealApi();
-
-  final TextEditingController searchController = TextEditingController();
+  final TextEditingController searchController =
+      TextEditingController();
 
   List<Meal> searchResults = [];
 
@@ -22,10 +23,16 @@ class _SearchScreenState extends State<SearchScreen> {
   bool hasSearched = false;
   String errorMessage = '';
 
+  // Search meals
   Future<void> searchMeals() async {
     final query = searchController.text.trim();
 
     if (query.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a meal name.'),
+        ),
+      );
       return;
     }
 
@@ -49,10 +56,23 @@ class _SearchScreenState extends State<SearchScreen> {
       if (!mounted) return;
 
       setState(() {
-        errorMessage = 'Search failed. Please try again.';
+        errorMessage =
+            'Could not load recipes. Check your internet connection and try again.';
         isLoading = false;
       });
     }
+  }
+
+  // Clear search
+  void clearSearch() {
+    searchController.clear();
+
+    setState(() {
+      searchResults = [];
+      hasSearched = false;
+      errorMessage = '';
+      isLoading = false;
+    });
   }
 
   @override
@@ -69,10 +89,13 @@ class _SearchScreenState extends State<SearchScreen> {
         backgroundColor: Colors.red,
         foregroundColor: Colors.white,
       ),
+
       body: Padding(
         padding: const EdgeInsets.all(16),
+
         child: Column(
           children: [
+            // Search input
             TextField(
               controller: searchController,
               textInputAction: TextInputAction.search,
@@ -82,15 +105,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.clear),
-                  onPressed: () {
-                    searchController.clear();
-
-                    setState(() {
-                      searchResults = [];
-                      hasSearched = false;
-                      errorMessage = '';
-                    });
-                  },
+                  onPressed: clearSearch,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -100,85 +115,187 @@ class _SearchScreenState extends State<SearchScreen> {
 
             const SizedBox(height: 12),
 
+            // Search button
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              child: ElevatedButton.icon(
                 onPressed: isLoading ? null : searchMeals,
+                icon: const Icon(Icons.search),
+                label: const Text('Search'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red,
                   foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
-                child: const Text('Search'),
               ),
             ),
 
             const SizedBox(height: 16),
 
+            // Search results area
             Expanded(
-              child: isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : errorMessage.isNotEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(errorMessage),
-                          const SizedBox(height: 15),
-                          ElevatedButton(
-                            onPressed: searchMeals,
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
-                    )
-                  : !hasSearched
-                  ? const Center(
-                      child: Text('Search for your favorite recipes.'),
-                    )
-                  : searchResults.isEmpty
-                  ? const Center(child: Text('No meals found.'))
-                  : ListView.builder(
-                      itemCount: searchResults.length,
-                      itemBuilder: (context, index) {
-                        final meal = searchResults[index];
-
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          child: ListTile(
-                            leading: Image.network(
-                              meal.image,
-                              width: 65,
-                              height: 65,
-                              fit: BoxFit.cover,
-                            ),
-                            title: Text(
-                              meal.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            subtitle: Text(meal.category),
-                            trailing: const Icon(
-                              Icons.arrow_forward_ios,
-                              size: 16,
-                            ),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      MealDetailScreen(mealId: meal.id),
-                                ),
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    ),
+              child: _buildSearchContent(),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  // Display different search states
+  Widget _buildSearchContent() {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: Colors.red,
+        ),
+      );
+    }
+
+    if (errorMessage.isNotEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.wifi_off,
+              size: 55,
+              color: Colors.grey,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              errorMessage,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 15),
+            ElevatedButton.icon(
+              onPressed: searchMeals,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (!hasSearched) {
+      return const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.restaurant_menu,
+              size: 65,
+              color: Colors.grey,
+            ),
+            SizedBox(height: 12),
+            Text(
+              'Find Your Favorite Recipes',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 6),
+            Text(
+              'Enter a meal name to start searching.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (searchResults.isEmpty) {
+      return const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.search_off,
+              size: 65,
+              color: Colors.grey,
+            ),
+            SizedBox(height: 12),
+            Text(
+              'No meals found',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 6),
+            Text(
+              'Try another recipe name.',
+              style: TextStyle(color: Colors.grey),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      itemCount: searchResults.length,
+      itemBuilder: (context, index) {
+        final meal = searchResults[index];
+
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: ListTile(
+            contentPadding: const EdgeInsets.all(8),
+
+            leading: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.network(
+                meal.image,
+                width: 65,
+                height: 65,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 65,
+                    height: 65,
+                    color: Colors.grey.shade800,
+                    child: const Icon(
+                      Icons.restaurant,
+                      color: Colors.white,
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            title: Text(
+              meal.name,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            subtitle: Text(meal.category),
+
+            trailing: const Icon(
+              Icons.arrow_forward_ios,
+              size: 16,
+            ),
+
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      MealDetailScreen(mealId: meal.id),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
