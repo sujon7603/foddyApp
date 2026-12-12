@@ -122,11 +122,37 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(15),
                     child: Image.network(
-                      meal!.image,
-                      width: double.infinity,
-                      height: 230,
-                      fit: BoxFit.cover,
-                    ),
+                        meal!.image,
+                        width: double.infinity,
+                        height: 230,
+                        fit: BoxFit.cover,
+                        loadingBuilder: (context, child, loadingProgress) {
+                          if (loadingProgress == null) {
+                            return child;
+                          }
+
+                          return const SizedBox(
+                            height: 230,
+                            child: Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
+                        },
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            width: double.infinity,
+                            height: 230,
+                            color: Colors.grey.shade900,
+                            child: const Center(
+                              child: Icon(
+                                Icons.restaurant,
+                                size: 60,
+                                color: Colors.white54,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                   ),
 
                   const SizedBox(height: 16),
