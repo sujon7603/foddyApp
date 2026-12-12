@@ -28,8 +28,10 @@ class FavoritesStorage {
     } else {
       favorites.add(mealId);
     }
+    final uniqueFavorites = favorites.toSet().toList();
 
-    await prefs.setStringList(favoritesKey, favorites);
+
+    await prefs.setStringList(favoritesKey, uniqueFavorites);
   }
 
   // Remove a favorite meal
