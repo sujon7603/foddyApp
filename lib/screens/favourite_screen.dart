@@ -131,7 +131,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             ),
             SizedBox(height: 6),
             Text(
-              'Save your favorite meals to see them here.',
+              'Explore recipes and tap the heart icon to save them here.',
               style: TextStyle(color: Colors.grey),
               textAlign: TextAlign.center,
             ),
