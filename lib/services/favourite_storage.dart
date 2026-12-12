@@ -1,4 +1,3 @@
-
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FavoritesStorage {
@@ -29,6 +28,17 @@ class FavoritesStorage {
     } else {
       favorites.add(mealId);
     }
+
+    await prefs.setStringList(favoritesKey, favorites);
+  }
+
+  // Remove a favorite meal
+  static Future<void> removeFavorite(String mealId) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final favorites = prefs.getStringList(favoritesKey) ?? [];
+
+    favorites.remove(mealId);
 
     await prefs.setStringList(favoritesKey, favorites);
   }
